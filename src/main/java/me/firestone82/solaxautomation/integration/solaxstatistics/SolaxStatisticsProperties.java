@@ -26,13 +26,22 @@ public class SolaxStatisticsProperties {
      * The SolaxStatistics {@code data} folder - the one holding {@code solax/}, {@code ote/},
      * {@code cez/} and {@code summary/}. Relative paths are resolved against the working
      * directory.
+     * <p>
+     * Held as text and turned into a path here rather than bound as a {@link Path}: Spring
+     * converts a {@code Path} property through its resource loader, which refuses anything
+     * starting with {@code ../} - so the default, and any relative path that climbs out of
+     * the working directory, stopped the application at start-up.
      */
-    private Path dataDir = Path.of("..", "SolaxStatistics", "data");
+    private String dataDir = "../SolaxStatistics/data";
 
     /** The folder of monthly summaries, inside {@link #dataDir}. */
     private String summaryFolder = "summary";
 
+    public Path dataPath() {
+        return Path.of(dataDir == null || dataDir.isBlank() ? "." : dataDir.trim());
+    }
+
     public Path summaryDir() {
-        return dataDir.resolve(summaryFolder);
+        return dataPath().resolve(summaryFolder);
     }
 }

@@ -6,6 +6,10 @@
 #  touching the others, and everything a module decides on is configurable here
 #  - no code change should ever be needed to retune the installation.
 #
+#  The values below are tuned for spring and autumn. application-summer.yml and
+#  application-winter.yml adjust what depends on the season; switch with
+#  SPRING_PROFILES_ACTIVE=summer or winter (see README, "Summer and winter").
+#
 #  Secrets (API keys, cloud credentials) are better supplied as environment
 #  variables than written into this file; every value below can be overridden
 #  with the matching SPRING_APPLICATION_JSON entry or a SOLAX_CLOUD_CLIENT_ID

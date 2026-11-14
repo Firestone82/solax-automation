@@ -402,6 +402,28 @@ jedno stisknutí daleko a dokud ceny nevyjdou, napíše, kdy vyjdou.
 
 ---
 
+## Léto a zima — profily `summer` a `winter`
+
+`application.yml` je nastavený na jaro a podzim. Dva profily mění to, co závisí na ročním období:
+jak dlouho svítí slunce, jak silně, kdy je večerní špička ceny a jak dlouhá je noc.
+
+| | jaro/podzim (bez profilu) | léto (`summer`) | zima (`winter`) |
+|---|---|---|---|
+| kontrolní body baterie (self use) | 13–15 h: 50/70/90 % | 13–18 h: 40 → 90 % | 11–15 h: 80/85/90 % |
+| přepnutí na prioritu dodávky | 9 h 50 %, 10 h 70 % | od 8 h: 35/50/65 % | 9–11 h: 100/95/90 % |
+| hranice „slunečno“ | 2,2 | 2,5 | 1,6 |
+| limit dodávky hlídán | 4–20 h | 5–21 h | 8–16 h |
+| kontroly předpovědi | 7, 9, 11 h | 6, 9, 12, 15 h | 8, 10 h |
+| prodej hledán | 15:00–23:45 | 17:00–23:45 | 15:00–22:00 |
+| prodej od / do | 50 % / 40 % | 50 % / 30 % | 70 % / 50 % |
+| špatný den posuzován | 8–16 h | 7–19 h | 9–15 h |
+
+Zapíná se jedním nastavením a restartem, například
+`SPRING_PROFILES_ACTIVE=winter` v souboru `.env` služby, nebo `--spring.profiles.active=summer`.
+Platné hodnoty ukazuje `GET /api/modules`.
+
+---
+
 ## Vyúčtování — SolaxStatistics (`solax-statistics`)
 
 Stránka **Vyúčtování** čte souhrny, které píše samostatná aplikace SolaxStatistics do své složky

@@ -727,6 +727,31 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now solax-automation
 ```
 
+### Summer and winter
+
+`application.yml` is tuned for spring and autumn. Two profiles adjust what depends on the season —
+how long the sun is up, how strong it is, when the evening price peaks and how long the night is:
+
+- **`summer`** (`application-summer.yml`, roughly May to August) — later and gentler battery
+  checkpoints for a long day, feed-in from 8:00, a more lenient "sunny", export rules from 05:00 to
+  21:00, a fourth forecast check at 15:00, selling searched from 17:00 for the late peak with up to
+  2.5 h and down to 30 %, and a bad day judged over 07:00–19:00.
+- **`winter`** (`application-winter.yml`, roughly November to February) — feed-in priority only
+  from a nearly full battery under a genuinely clear sky, export rules from 08:00 to 16:00, two
+  forecast checks that want a fuller battery, selling only from 70 % down to 50 % and searched
+  15:00–22:00 for the early peak, and a bad day judged over 09:00–15:00.
+
+Without a profile the spring and autumn values apply. Switch with one setting and restart:
+
+```bash
+echo "SPRING_PROFILES_ACTIVE=winter" >> /home/pi/SolaxAutomation/.env
+```
+
+or `--spring.profiles.active=summer` on the `java -jar` line. A profile only lists what it changes.
+Spring merges a profile's hour maps (`self-use-thresholds`, `feed-in-thresholds`) with the base ones
+key by key, so each profile sets every hour the base file has as well; the `forecast-checks` list is
+replaced whole. `GET /api/modules` shows the values in effect.
+
 ### Running away from the installation
 
 ```bash

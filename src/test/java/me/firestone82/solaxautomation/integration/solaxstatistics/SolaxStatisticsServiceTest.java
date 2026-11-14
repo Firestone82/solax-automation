@@ -44,7 +44,7 @@ class SolaxStatisticsServiceTest {
         summary = Files.createDirectories(data.resolve("summary"));
 
         SolaxStatisticsProperties properties = new SolaxStatisticsProperties();
-        properties.setDataDir(data);
+        properties.setDataDir(data.toString());
         service = new SolaxStatisticsService(properties);
     }
 
@@ -230,7 +230,7 @@ class SolaxStatisticsServiceTest {
     @DisplayName("a missing folder or a broken file is no data rather than a failure")
     void toleratesMissingAndBroken() throws IOException {
         SolaxStatisticsProperties elsewhere = new SolaxStatisticsProperties();
-        elsewhere.setDataDir(summary.resolve("nowhere"));
+        elsewhere.setDataDir(summary.resolve("nowhere").toString());
         SolaxStatisticsService missing = new SolaxStatisticsService(elsewhere);
 
         assertFalse(missing.isAvailable());
@@ -262,6 +262,22 @@ class SolaxStatisticsServiceTest {
         assertEquals(List.of(YearMonth.of(2025, 12), YearMonth.of(2026, 10)), service.getMonthsWithDays());
         assertEquals(36.6, service.getDays(YearMonth.of(2026, 10)).getFirst().yield(), 1e-9);
         assertEquals(725.7, service.getMonth(YearMonth.of(2026, 10)).orElseThrow().yield(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("binds a relative data folder that climbs out of the working directory")
+    void bindsRelativeParentPath() {
+        // Bound the way Spring binds application.yml - the default is exactly such a path,
+        // and binding it as a Path used to stop the application at start-up.
+        SolaxStatisticsProperties bound = new org.springframework.boot.context.properties.bind.Binder(
+                new org.springframework.boot.context.properties.source.MapConfigurationPropertySource(
+                        java.util.Map.of("solax-statistics.data-dir", "../SolaxStatistics/data")))
+                .bind("solax-statistics", SolaxStatisticsProperties.class)
+                .get();
+
+        assertEquals(Path.of("..", "SolaxStatistics", "data", "summary"), bound.summaryDir());
+        assertEquals(Path.of("..", "SolaxStatistics", "data", "summary"), new SolaxStatisticsProperties().summaryDir(),
+                "and the default needs no binding at all");
     }
 
     @Test
