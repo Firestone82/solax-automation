@@ -33,6 +33,12 @@ public class MorningProperties implements ModuleProperties {
     @Data
     public static class Charge {
 
+        /**
+         * Buys the night charge at all. Off by default: the morning sale still runs on whatever
+         * the panels and the house left in the battery, but nothing is bought from the grid.
+         */
+        private boolean enabled = false;
+
         /** When the charge starts, and when tonight's decision is made. */
         private LocalTime from = LocalTime.of(2, 0);
 

@@ -211,8 +211,12 @@ na zvolenou dobu. Varianta „začít hned“ se řídí hodinami aplikace, ne p
 Ve výchozím stavu **vypnuto** (`enabled: false`), protože nakupuje ze sítě. Před zapnutím nastavte
 cenu X (`sell.min-price`) podle svého nočního proudu.
 
-Dům má druhou přípojku s levným nočním proudem od půlnoci do 6:00. Ve **2:00** se modul rozhodne,
-jestli se vyplatí baterii z nočního proudu nabít. Stačí jeden ze dvou důvodů:
+Noční nabíjení má navíc vlastní přepínač `charge.enabled`, ve výchozím stavu **vypnutý**. Dokud je
+vypnutý, ze sítě se v noci nenakupuje nic a ranní prodej běží jen z toho, co v baterii zůstalo.
+
+Dům má druhou přípojku s levným nočním proudem od půlnoci do 6:00. Se zapnutým `charge.enabled` se
+ve **2:00** modul rozhodne, jestli se vyplatí baterii z nočního proudu nabít. Stačí jeden ze dvou
+důvodů:
 
 > **POKUD** má předpověď na 8:00–16:00 průměrnou kvalitu **3,0 nebo horší** (zhruba skoro zataženo)
 > **PROVEĎ:** nabij baterii z nočního proudu, aby dům přes den utáhla.

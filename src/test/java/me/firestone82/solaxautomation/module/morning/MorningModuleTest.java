@@ -57,6 +57,7 @@ class MorningModuleTest {
     void setUp(@TempDir Path directory) {
         properties = new MorningProperties();
         properties.setEnabled(true);
+        properties.getCharge().setEnabled(true);
 
         inverter = mock(InverterGateway.class);
         when(inverter.isRemoteControlAvailable()).thenReturn(true);
@@ -164,6 +165,34 @@ class MorningModuleTest {
         verify(inverter, never()).startRemoteCharge(anyInt(), any());
         assertEquals(ActionType.CHECK, newest().type());
         assertEquals("outcome.morning.reason.none", newest().detailKey());
+    }
+
+    @Test
+    @DisplayName("with the night charge off nothing is bought, not even for a bad day or a good price")
+    void chargeOffBuysNothing() {
+        forecastQuality(WeatherType.OVERCAST, 90);
+        morningPrice(6.0);
+        properties.getCharge().setEnabled(false);
+
+        at(2, 0);
+        at(3, 30);
+
+        verify(inverter, never()).startRemoteCharge(anyInt(), any());
+        assertFalse(module.isCharging());
+        assertTrue(module.getPlannedActions().stream().noneMatch(action -> action.type() == ActionType.GRID_CHARGE));
+    }
+
+    @Test
+    @DisplayName("with the night charge off the morning peak is still sold")
+    void chargeOffStillSells() {
+        morningPrice(6.0);
+        properties.getCharge().setEnabled(false);
+        when(raspberryPi.isOnMeteredGrid()).thenReturn(true);
+        when(inverter.getBatterySoc()).thenReturn(Optional.of(100));
+
+        at(6, 15);
+
+        verify(discharge).armFor(MorningModule.ID, TODAY.atTime(6, 15), TODAY.atTime(7, 45), null, 40);
     }
 
     @Test

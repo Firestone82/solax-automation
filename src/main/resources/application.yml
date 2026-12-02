@@ -455,6 +455,9 @@ automation:
   morning:
     enabled: false
     charge:
+      # Off, nothing is bought from the grid at night. The morning sale above
+      # still runs on whatever is in the battery.
+      enabled: false
       # Tonight's decision is made at the start of this window, and the remote
       # control session is sent to end with it, so it stops on its own.
       from: "02:00"

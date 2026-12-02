@@ -121,6 +121,8 @@ public class MorningModule extends AbstractAutomationModule<MorningProperties> {
         MorningProperties.Sell sell = properties.getSell();
 
         return List.of(
+                ConfigEntry.of("automation.morning.charge.enabled", "Night charge", charge.isEnabled(),
+                        "Buy the night charge from the grid at all"),
                 ConfigEntry.of("automation.morning.charge.from", "Charge from", charge.getFrom(),
                         "When the night charge starts and tonight's decision is made"),
                 ConfigEntry.of("automation.morning.charge.to", "Charge until", charge.getTo(),
@@ -177,7 +179,7 @@ public class MorningModule extends AbstractAutomationModule<MorningProperties> {
         }
 
         MorningProperties.Charge charge = properties.getCharge();
-        if (within(time, charge.getFrom(), charge.getTo()) && !today.equals(chargeDecidedFor)) {
+        if (charge.isEnabled() && within(time, charge.getFrom(), charge.getTo()) && !today.equals(chargeDecidedFor)) {
             chargeDecidedFor = today;
             run(Message.key("running.morning.charge", "Deciding on the night charge").build(),
                     () -> decideCharge(now));
@@ -608,8 +610,10 @@ public class MorningModule extends AbstractAutomationModule<MorningProperties> {
                     .build()));
         }
 
-        LocalDateTime nextCharge = nextOccurrence(now, charge.getFrom(), chargeDecidedFor);
-        actions.add(chargePreview(nextCharge));
+        if (charge.isEnabled()) {
+            LocalDateTime nextCharge = nextOccurrence(now, charge.getFrom(), chargeDecidedFor);
+            actions.add(chargePreview(nextCharge));
+        }
 
         if (sell.isEnabled()) {
             LocalDateTime nextSale = nextOccurrence(now, sell.getFrom(), sellDecidedFor);

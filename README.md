@@ -204,8 +204,10 @@ battery earns, so they are pinned down rather than only observed in production l
 
 ## Morning buy and sell
 
-The house has a second supply with a cheap night tariff, from midnight to 06:00. With
-`automation.morning.enabled` on, the module decides at the start of the night charge window
+The house has a second supply with a cheap night tariff, from midnight to 06:00. The night
+charge has a switch of its own, `charge.enabled`, off by default: with it off nothing is bought from
+the grid and the morning sale only sells what is already in the battery. With both
+`automation.morning.enabled` and `charge.enabled` on, the module decides at the start of the night charge window
 (02:00) whether filling the battery from that tariff is worth it. There are two reasons it can be:
 
 - **A bad day.** The mean forecast quality over the day's productive hours (`bad-weather`, 08:00 to
